@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>房间有膝盖</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: system-ui, "PingFang SC", sans-serif;
+            color: #f3eedf;
+            background: #161c18;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        main {
+            width: min(1200px, calc(100% - 40px));
+            margin: 28px auto;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2rem, 5vw, 3.3rem);
+        }
+
+        p {
+            margin: 6px 0 0;
+            color: #bdc7bc;
+        }
+
+        .game {
+            overflow: hidden;
+            margin-top: 18px;
+            border: 1px solid #405146;
+            border-radius: 15px;
+            background: #222c25;
+        }
+
+        .view {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 198px;
+        }
+
+        #stage {
+            min-height: 420px;
+            height: min(62vh, 645px);
+            background: #2b382f;
+        }
+
+        #stage canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        aside {
+            align-self: center;
+            padding: 16px 14px;
+        }
+
+        aside svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .joint-labels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .left {
+            color: #f4bd75;
+        }
+
+        .right {
+            color: #94cdb9;
+        }
+
+        .joint-labels small {
+            display: block;
+            margin-top: 3px;
+            color: #bdc7bc;
+        }
+
+        #held {
+            min-height: 1.5em;
+            font-size: .9rem;
+        }
+
+        .controls {
+            display: flex;
+            align-items: end;
+            flex-wrap: wrap;
+            gap: 12px 16px;
+            padding: 14px 18px;
+            border-top: 1px solid #405146;
+        }
+
+        label {
+            flex: 1 1 180px;
+            display: grid;
+            gap: 7px;
+        }
+
+        label span {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        output {
+            font-variant-numeric: tabular-nums;
+        }
+
+        input {
+            width: 100%;
+            margin: 0;
+            accent-color: #e7b46d;
+        }
+
+        button {
+            padding: 9px 14px;
+            border: 1px solid #4a5d50;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        .hold {
+            background: #27372e;
+        }
+
+        .hold[aria-pressed="true"] {
+            border-color: #e7b46d;
+            color: #f4bd75;
+        }
+
+        #play {
+            border-color: #e7b46d;
+            background: #e7b46d;
+            color: #241c14;
+            font-weight: 650;
+        }
+
+        #reset {
+            background: #29382f;
+        }
+
+        :disabled {
+            opacity: .5;
+        }
+
+        .collection {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            padding: 0 18px 12px;
+            color: #f4bd75;
+        }
+
+        .collection progress {
+            flex: 1 1 180px;
+            accent-color: #e7b46d;
+        }
+
+        #status {
+            min-height: 1.5em;
+            margin: 0;
+            padding: 0 18px 14px;
+        }
+
+        #status[data-hit="true"] {
+            color: #f7ca81;
+        }
+
+        @media (max-width: 720px) {
+            main {
+                width: calc(100% - 24px);
+                margin: 18px auto;
+            }
+
+            .view {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            #stage {
+                min-height: 0;
+                height: auto;
+                aspect-ratio: 1.2;
+            }
+
+            aside {
+                display: grid;
+                grid-template-columns: 135px 1fr;
+                align-items: center;
+                gap: 6px 14px;
+            }
+
+            aside svg {
+                grid-row: span 2;
+            }
+
+            #held {
+                margin: 0;
+            }
+        }
+    </style>
+
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+
+<body>
+    <main>
+        <h1>房间有膝盖</h1>
+        <p>让叶子连续照到光 3 秒。你可以在不同时间分别锁住两侧膝盖。</p>
+
+        <section class="game" aria-label="让光照到叶子的卧室解谜">
+            <div class="view">
+                <div id="stage"></div>
+
+                <aside aria-label="V2Fun 动捕关节">
+                    <svg viewBox="0 0 180 106" aria-label="左右髋、膝、踝连线" role="img">
+                        <g fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+                            <path id="left-leg" stroke="#f4bd75"></path>
+                            <path id="right-leg" stroke="#94cdb9"></path>
+                        </g>
+                        <circle id="left-dot" r="5" fill="#f4bd75"></circle>
+                        <circle id="right-dot" r="5" fill="#94cdb9"></circle>
+                    </svg>
+
+                    <div class="joint-labels">
+                        <div class="left">左膝 <output id="left-angle"></output><small>折叠地板</small></div>
+                        <div class="right">右膝 <output id="right-angle"></output><small>升起窗板</small></div>
+                    </div>
+
+                    <p id="held">左、右膝都在跟随动作。</p>
+                </aside>
+            </div>
+
+            <div class="controls">
+                <label>
+                    <span>动作时间 <output id="clock">0.0 秒</output></span>
+                    <input id="time" type="range" min="0" max="7" step="0.01" value="0" disabled>
+                </label>
+                <button id="lock-left" class="hold" type="button" aria-pressed="false" disabled>锁住左膝</button>
+                <button id="lock-right" class="hold" type="button" aria-pressed="false" disabled>锁住右膝</button>
+                <button id="play" type="button" disabled>播放动作</button>
+                <button id="reset" type="button" disabled>重来</button>
+            </div>
+
+            <div class="collection">
+                <span>叶子受光</span>
+                <progress id="light-progress" max="3" value="0" aria-label="叶子连续受光时长"></progress>
+                <output id="light-time">0.0 / 3 秒</output>
+            </div>
+
+            <p id="status">正在读取 V2Fun 动作…</p>
+        </section>
+    </main>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { BVHLoader } from 'three/addons/loaders/BVHLoader.js';
+        import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+        const stage = document.querySelector('#stage');
+        const slider = document.querySelector('#time');
+        const clock = document.querySelector('#clock');
+        const play = document.querySelector('#play');
+        const locks = ['left', 'right'].map(side => document.querySelector('#lock-' + side));
+        const reset = document.querySelector('#reset');
+        const progress = document.querySelector('#light-progress');
+        const lightTime = document.querySelector('#light-time');
+        const status = document.querySelector('#status');
+        const held = document.querySelector('#held');
+
+        const jointViews = ['left', 'right'].map(side => ({
+            path: document.querySelector('#' + side + '-leg'),
+            dot: document.querySelector('#' + side + '-dot'),
+            label: document.querySelector('#' + side + '-angle'),
+        }));
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#2b382f');
+
+        const camera = new THREE.OrthographicCamera(-5, 5, 4, -4, 0.1, 60);
+        camera.position.set(7.9, 6.2, 11.4);
+        camera.lookAt(-0.15, 0.37, 1.24);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.13;
+        stage.appendChild(renderer.domElement);
+
+        scene.add(new THREE.HemisphereLight('#fff2d7', '#524339', 1.7));
+
+        const key = new THREE.DirectionalLight('#ffe1ad', 2.6);
+        key.position.set(4, 7, 4);
+        key.castShadow = true;
+        key.shadow.mapSize.set(1024, 1024);
+        Object.assign(key.shadow.camera, {
+            left: -6, right: 6, top: 6, bottom: -6, far: 25,
+        });
+        key.shadow.camera.updateProjectionMatrix();
+        key.shadow.normalBias = 0.022;
+        scene.add(key);
+
+        const material = (color, extra = {}) =>
+            new THREE.MeshStandardMaterial({ color, roughness: 0.72, ...extra });
+
+        function mesh(geometry, surface, position, parent = scene, shadow = true) {
+            const object = new THREE.Mesh(geometry, surface);
+            object.position.set(...position);
+            object.castShadow = object.receiveShadow = shadow;
+            parent.add(object);
+            return object;
+        }
+
+        function box(size, position, surface, radius = 0, parent = scene) {
+            const geometry = radius
+                ? new RoundedBoxGeometry(...size, 2, radius)
+                : new THREE.BoxGeometry(...size);
+            return mesh(geometry, surface, position, parent);
+        }
+
+        const oak = material('#a37450');
+        const darkWood = material('#594239');
+        const plaster = material('#aab1a2');
+        const green = material('#607d6a');
+        const wool = material('#e6dcc4');
+        const brass = material('#c49657', { metalness: 0.36 });
+
+        const wallZ = -0.55;
+        const windowX = 2.17;
+        const windowY = 0.28;
+        const floorY = -1.15;
+
+        // 卧室底座、木地板和留有窗洞的墙。
+        box([7.14, 0.24, 4], [0, -1.295, 1.38], darkWood, 0.065);
+
+        const woods = ['#b08963', '#a67e5b', '#b9916b', '#ad8563']
+            .map(color => material(color));
+
+        for (let row = 0; row < 11; row++) {
+            const z = -0.48 + row * 0.365;
+            const seam = row % 2 ? -0.8 : 0.66;
+            const edges = [-3.55, seam, 3.55];
+
+            for (let i = 0; i < 2; i++) {
+                const length = edges[i + 1] - edges[i] - 0.01;
+                box([length, 0.04, 0.359], [
+                    (edges[i] + edges[i + 1]) / 2, floorY - 0.02, z,
+                ], woods[(row + i * 2) % woods.length]);
+            }
+        }
+
+        box([5.03, 3.48, 0.15], [-1.035, 0.59, wallZ], plaster);
+        box([0.69, 3.48, 0.15], [3.205, 0.59, wallZ], plaster);
+        box([1.38, 0.65, 0.15], [windowX, -0.825, wallZ], plaster);
+        box([1.38, 1.27, 0.15], [windowX, 1.695, wallZ], plaster);
+        box([0.15, 3.48, 3.95], [-3.55, 0.59, 1.39], green);
+        box([7.05, 0.11, 0.045], [0, -1.095, -0.45], wool);
+
+        // 床、地毯和壁灯。
+        box([1.7, 0.2, 2.62], [-2.4, -0.94, 1.0], oak, 0.06);
+        box([1.77, 1, 0.13], [-2.4, -0.64, -0.35], darkWood, 0.06);
+        box([1.61, 0.23, 2.5], [-2.4, -0.73, 1.0], wool, 0.09);
+        box([1.66, 0.14, 1.7], [-2.4, -0.56, 1.34], green, 0.065);
+        box([1.65, 0.075, 0.53], [-2.4, -0.47, 1.9], material('#c18e64'), 0.03);
+
+        for (const x of [-2.77, -2.03]) {
+            box([0.67, 0.16, 0.49], [x, -0.51, 0.09], wool, 0.07);
+        }
+
+        box([1.65, 0.018, 1.3], [-1.8, floorY + 0.009, 2.54], material('#b8a78f'), 0.008);
+        box([0.16, 0.19, 0.08], [-3.2, 0.63, -0.43], brass, 0.023);
+        box([0.045, 0.04, 0.3], [-3.2, 0.61, -0.29], brass, 0.013);
+
+        mesh(
+            new THREE.CylinderGeometry(0.10, 0.21, 0.24, 24),
+            material('#e6cca2', { emissive: '#ffb55e', emissiveIntensity: 0.25 }),
+            [-3.2, 0.67, -0.16]
+        );
+
+        const bedside = new THREE.PointLight('#ffc486', 0.95, 2);
+        bedside.position.set(-3.2, 0.57, -0.11);
+        scene.add(bedside);
+
+        // 两块地板的相对折角等于左膝的弯曲角。
+        const anchor = new THREE.Vector3(-0.87, -1, 1.59);
+        const length = 1;
+        const boardDepth = 0.94;
+
+        box([2.24, 0.12, 1.16], [anchor.x + length, -1.091, anchor.z], darkWood, 0.03);
+
+        const boards = [0, 1].map(() => box(
+            [length, 0.09, boardDepth], [0, 0, 0], material('#c39465'), 0.022
+        ));
+
+        function joint() {
+            const axle = mesh(
+                new THREE.CylinderGeometry(0.066, 0.066, 1.02, 20),
+                brass,
+                [0, 0, 0]
+            );
+            axle.rotation.x = Math.PI / 2;
+            return axle;
+        }
+
+        const startPin = joint();
+        const kneePin = joint();
+        const endPin = joint();
+        startPin.position.copy(anchor);
+
+        const plant = new THREE.Group();
+        scene.add(plant);
+
+        mesh(new THREE.CylinderGeometry(0.14, 0.095, 0.19, 22),
+            material('#a56b50'), [0, 0.095, 0], plant);
+        mesh(new THREE.CylinderGeometry(0.015, 0.021, 0.17, 12),
+            material('#557d50'), [0, 0.215, 0], plant);
+
+        const leaves = material('#57956b', {
+            emissive: '#ffc874',
+            emissiveIntensity: 0,
+        });
+
+        const leafGeometry = new THREE.SphereGeometry(1, 18, 12);
+        for (const [x, y, z, tilt] of [
+            [-0.076, 0.283, 0.02, -0.6],
+            [0.076, 0.295, 0, 0.6],
+            [0, 0.32, -0.05, 1],
+        ]) {
+            const leaf = mesh(leafGeometry, leaves, [x, y, z], plant);
+            leaf.scale.set(0.097, 0.038, 0.055);
+            leaf.rotation.z = tilt;
+        }
+
+        // 每连续受光一秒，就长出一片新叶。
+        const sproutMaterial = material('#9bbb73', {
+            emissive: '#f2b451',
+            emissiveIntensity: 0.52,
+        });
+
+        const sprouts = [
+            [-0.065, 0.34, 0.035, -0.62],
+            [0.095, 0.37, -0.01, 0.57],
+            [-0.025, 0.44, -0.035, 0.95],
+        ].map(([x, y, z, tilt]) => {
+            const leaf = mesh(leafGeometry, sproutMaterial, [x, y, z], plant);
+            leaf.rotation.z = tilt;
+            leaf.visible = false;
+            return leaf;
+        });
+
+        function showGrowth(seconds) {
+            progress.value = seconds;
+            lightTime.value = seconds.toFixed(1) + ' / 3 秒';
+
+            sprouts.forEach((leaf, index) => {
+                const growth = THREE.MathUtils.clamp(seconds - index, 0, 1);
+                leaf.visible = growth > 0.01;
+                leaf.scale.set(0.13 * growth, 0.05 * growth, 0.07 * growth);
+            });
+        }
+
+        const potTarget = new THREE.Sphere(new THREE.Vector3(), 0.12);
+        const leafTarget = new THREE.Sphere(new THREE.Vector3(), 0.078);
+        const plantLift = 0.046;
+        const leafHeight = 0.29;
+
+        function fold(leftAngle) {
+            const half = THREE.MathUtils.degToRad(leftAngle / 2);
+            const dx = length * Math.cos(half);
+            const dy = length * Math.sin(half);
+
+            boards[0].position.set(anchor.x + dx / 2, anchor.y + dy / 2, anchor.z);
+            boards[0].rotation.z = half;
+            boards[1].position.set(anchor.x + dx * 1.5, anchor.y + dy / 2, anchor.z);
+            boards[1].rotation.z = -half;
+
+            kneePin.position.set(anchor.x + dx, anchor.y + dy, anchor.z);
+            endPin.position.set(anchor.x + dx * 2, anchor.y, anchor.z);
+            plant.position.copy(kneePin.position);
+            plant.position.y += plantLift;
+
+            potTarget.center.copy(plant.position);
+            potTarget.center.y += 0.095;
+            leafTarget.center.copy(plant.position);
+            leafTarget.center.y += leafHeight;
+        }
+
+        // 右膝抬起窗板，光穿过窗后被镜子反射。
+        const frame = material('#e4cfad');
+        for (const side of [-1, 1]) {
+            box([0.08, 1.56, 0.2], [windowX + side * 0.65, windowY, wallZ], frame, 0.015);
+            box([1.22, 0.08, 0.2], [windowX, windowY + side * 0.74, wallZ], frame, 0.015);
+        }
+        box([1.54, 0.09, 0.34], [windowX, -0.51, -0.45], oak, 0.026);
+
+        const shutter = new THREE.Group();
+        scene.add(shutter);
+        const shutterHeight = 1.40;
+
+        for (let i = 0; i < 10; i++) {
+            box([1.22, 0.14, 0.07], [0, -0.63 + 0.14 * i, 0], green, 0.01, shutter);
+        }
+
+        const mirror = new THREE.Group();
+        mirror.rotation.y = Math.PI / 4;
+        scene.add(mirror);
+
+        mesh(
+            new THREE.PlaneGeometry(0.62, 0.48),
+            new THREE.MeshBasicMaterial({ color: '#a8c4c2', side: THREE.DoubleSide }),
+            [0, 0, 0], mirror, false
+        );
+
+        for (const side of [-1, 1]) {
+            box([0.72, 0.053, 0.055], [0, side * 0.263, 0], brass, 0.012, mirror);
+            box([0.05, 0.49, 0.055], [side * 0.336, 0, 0], brass, 0.012, mirror);
+        }
+
+        const stand = mesh(new THREE.CylinderGeometry(0.039, 0.066, 1, 18),
+            brass, [0, 0, 0]);
+        mesh(new THREE.CylinderGeometry(0.19, 0.23, 0.085, 28),
+            darkWood, [windowX, floorY + 0.04, anchor.z]);
+
+        const beamRadius = 0.032;
+        const beamGeometry = new THREE.CylinderGeometry(beamRadius, beamRadius, 1, 16);
+        const gold = new THREE.MeshBasicMaterial({ color: '#ffd379', toneMapped: false });
+        const outside = mesh(beamGeometry, gold, [0, 0, 0], scene, false);
+        const inside = mesh(beamGeometry, gold, [0, 0, 0], scene, false);
+        const reflected = mesh(beamGeometry, gold, [0, 0, 0], scene, false);
+
+        const up = new THREE.Vector3(0, 1, 0);
+        const axis = new THREE.Vector3();
+        const reflectedDirection = new THREE.Vector3(0, 0, 1).reflect(
+            new THREE.Vector3(Math.SQRT1_2, 0, Math.SQRT1_2)
+        );
+
+        const ray = new THREE.Ray();
+        const leafPoint = new THREE.Vector3();
+        const potPoint = new THREE.Vector3();
+        const source = new THREE.Vector3();
+        const gate = new THREE.Vector3();
+        const end = new THREE.Vector3();
+
+        let beamY = 0.035;
+
+        function segment(object, a, b) {
+            axis.subVectors(b, a);
+            const distance = axis.length();
+            object.position.copy(a).addScaledVector(axis, 0.5);
+            object.quaternion.setFromUnitVectors(up, axis.normalize());
+            object.scale.y = distance;
+        }
+
+        function prepareLight() {
+            mirror.position.set(windowX, beamY, anchor.z);
+
+            const standHeight = beamY - 0.27 - floorY;
+            stand.position.set(windowX, floorY + standHeight / 2, anchor.z);
+            stand.scale.y = standHeight;
+
+            source.set(windowX, beamY, wallZ - 0.88);
+            gate.set(windowX, beamY, wallZ - 0.14);
+            segment(outside, source, gate);
+            segment(inside, gate, mirror.position);
+        }
+
+        function setPose(leftAngle, rightAngle) {
+            fold(leftAngle);
+
+            const clearance = beamY + beamRadius - (windowY - shutterHeight / 2);
+            const lift = THREE.MathUtils.clamp((rightAngle - 8) / (118 - 8), 0, 1.23) * clearance;
+            shutter.position.set(windowX, windowY + lift, wallZ - 0.105);
+            inside.visible = reflected.visible = lift >= clearance;
+
+            let leafDistance = Infinity;
+            let potDistance = Infinity;
+
+            if (inside.visible) {
+                ray.set(mirror.position, reflectedDirection);
+
+                if (ray.intersectSphere(leafTarget, leafPoint)) {
+                    leafDistance = mirror.position.distanceTo(leafPoint);
+                }
+
+                if (ray.intersectSphere(potTarget, potPoint)) {
+                    potDistance = mirror.position.distanceTo(potPoint);
+                }
+
+                const distance = Math.min(leafDistance, potDistance, 4.7);
+                end.copy(mirror.position).addScaledVector(reflectedDirection, distance);
+                segment(reflected, mirror.position, end);
+            }
+
+            const hit = inside.visible && leafDistance < potDistance && leafDistance <= 4.7;
+            leaves.emissiveIntensity = hit ? 1.12 : 0;
+            return { hit, open: inside.visible, pot: potDistance <= 4.7 };
+        }
+
+        function showLeg(view, x, angle) {
+            const half = THREE.MathUtils.degToRad(angle / 2);
+            const kneeX = x + 36 * Math.sin(half);
+            const kneeY = 93 - 36 * Math.cos(half);
+            const hipY = 93 - 72 * Math.cos(half);
+
+            view.path.setAttribute(
+                'd',
+                'M ' + (x - 8) + ' ' + hipY
+                + ' L ' + x + ' ' + hipY
+                + ' L ' + kneeX + ' ' + kneeY
+                + ' L ' + x + ' 93 L ' + (x + 13) + ' 93'
+            );
+            view.dot.setAttribute('cx', kneeX);
+            view.dot.setAttribute('cy', kneeY);
+            view.label.value = Math.round(angle) + '°';
+        }
+
+        function render() {
+            renderer.render(scene, camera);
+        }
+
+        function resize() {
+            const { width, height } = stage.getBoundingClientRect();
+            if (!width || !height) return;
+
+            const aspect = width / height;
+            const half = Math.max(3.65, 4.5 / aspect);
+            camera.left = -half * aspect;
+            camera.right = half * aspect;
+            camera.top = half;
+            camera.bottom = -half;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height, false);
+            render();
+        }
+
+        function readKnees(text) {
+            const { skeleton, clip } = new BVHLoader().parse(text);
+            const rig = new THREE.Group();
+            rig.add(skeleton.bones[0]);
+
+            const mixer = new THREE.AnimationMixer(rig);
+            const action = mixer.clipAction(clip);
+            action.setLoop(THREE.LoopOnce, 1);
+            action.clampWhenFinished = true;
+            action.play();
+
+            const legs = ['Left', 'Right'].map(side =>
+                ['hip', 'knee', 'ankle'].map(name => skeleton.getBoneByName(side + '_' + name))
+            );
+            if (legs.flat().some(joint => !joint)) {
+                throw new Error('BVH 缺少左右两侧的髋、膝或踝。');
+            }
+
+            const frames = Array.from(clip.tracks[0].times, time => {
+                mixer.setTime(time);
+
+                return legs.map(leg => {
+                    const [hip, knee, ankle] = leg.map(bone =>
+                        bone.getWorldPosition(new THREE.Vector3())
+                    );
+                    return 180 - THREE.MathUtils.radToDeg(hip.sub(knee).angleTo(ankle.sub(knee)));
+                });
+            });
+
+            return { frames, duration: clip.duration };
+        }
+
+        function message(text, hit = false) {
+            status.textContent = text;
+            status.dataset.hit = String(hit);
+        }
+
+        prepareLight();
+        setPose(9, 9);
+        showLeg(jointViews[0], 26, 9);
+        showLeg(jointViews[1], 112, 9);
+        new ResizeObserver(resize).observe(stage);
+        resize();
+
+        try {
+            const response = await fetch('./assets/squat.bvh');
+            if (!response.ok) throw new Error('找不到 assets/squat.bvh。');
+
+            const { frames, duration } = readKnees(await response.text());
+            if (frames.length < 2 || !(duration > 0)) throw new Error('BVH 的动作帧不足。');
+
+            slider.max = String(duration);
+            slider.disabled = locks[0].disabled = locks[1].disabled = play.disabled = reset.disabled = false;
+
+            function at(time, side) {
+                const frame = THREE.MathUtils.clamp(time / duration, 0, 1) * (frames.length - 1);
+                const lower = Math.min(frames.length - 2, Math.floor(frame));
+
+                return THREE.MathUtils.lerp(
+                    frames[lower][side],
+                    frames[lower + 1][side],
+                    frame - lower
+                );
+            }
+
+            // 用这段动作的半蹲位置确定光线高度。
+            beamY = anchor.y + length * Math.sin(THREE.MathUtils.degToRad(at(2, 0) / 2))
+                + plantLift + leafHeight;
+            prepareLight();
+
+            const lockTimes = [null, null];
+            const kneeNames = ['左膝', '右膝'];
+            const neededSeconds = 3;
+            let time = 0;
+            let running = false;
+            let frameId = 0;
+            let continuousLight = 0;
+
+            function showLocks() {
+                const titles = [];
+
+                locks.forEach((button, side) => {
+                    const locked = lockTimes[side] !== null;
+                    button.textContent = (locked ? '解锁' : '锁住') + kneeNames[side];
+                    button.setAttribute('aria-pressed', String(locked));
+
+                    if (locked) {
+                        titles.push(kneeNames[side] + '停在 ' + lockTimes[side].toFixed(1) + ' 秒');
+                    }
+                });
+
+                held.textContent = titles.length ? titles.join(' · ') : '左、右膝都在跟随动作。';
+            }
+
+            function draw(delta = 0) {
+                const left = at(lockTimes[0] ?? time, 0);
+                const right = at(lockTimes[1] ?? time, 1);
+                const state = setPose(left, right);
+
+                continuousLight = state.hit
+                    ? Math.min(neededSeconds, continuousLight + delta)
+                    : 0;
+
+                showGrowth(continuousLight);
+                showLeg(jointViews[0], 26, left);
+                showLeg(jointViews[1], 112, right);
+                slider.value = time;
+                clock.value = time.toFixed(1) + ' 秒';
+
+                if (state.hit) message('叶子正在受光。', true);
+                else if (state.pot) message('窗开了，光只照到花盆。');
+                else if (state.open) message('窗开了，光与叶子错开。');
+                else message('窗板还关着。');
+
+                render();
+                return state.hit;
+            }
+
+            function pause() {
+                running = false;
+                cancelAnimationFrame(frameId);
+                play.textContent = '播放动作';
+            }
+
+            function clearLight() {
+                continuousLight = 0;
+                showGrowth(0);
+            }
+
+            slider.addEventListener('input', () => {
+                pause();
+                time = Number(slider.value);
+                clearLight();
+                draw();
+            });
+
+            locks.forEach((button, side) => {
+                button.addEventListener('click', () => {
+                    lockTimes[side] = lockTimes[side] === null ? time : null;
+                    showLocks();
+                    draw();
+                });
+            });
+
+            reset.addEventListener('click', () => {
+                pause();
+                time = 0;
+                lockTimes.fill(null);
+                clearLight();
+                showLocks();
+                draw();
+            });
+
+            play.addEventListener('click', () => {
+                if (running) return pause();
+
+                if (continuousLight >= neededSeconds) clearLight();
+                if (time >= duration) time = 0;
+
+                running = true;
+                play.textContent = '暂停';
+                let previous = performance.now();
+
+                function step(now) {
+                    const delta = Math.max(0, Math.min(0.1, (now - previous) / 1000));
+                    previous = now;
+                    time = Math.min(duration, time + delta);
+                    const hit = draw(delta);
+
+                    if (continuousLight >= neededSeconds - 0.000001) {
+                        pause();
+                        showGrowth(neededSeconds);
+                        render();
+                        message('成功 · 两条腿撑住了窗和地板，叶子长出来了。', true);
+                        return;
+                    }
+
+                    // 动捕播完时，已经定格的姿势会继续保持。
+                    if (time >= duration && !hit) {
+                        pause();
+                        message('没能连续照满 3 秒。试试把负责窗板的右膝也锁住。');
+                        return;
+                    }
+
+                    frameId = requestAnimationFrame(step);
+                }
+
+                frameId = requestAnimationFrame(step);
+            });
+
+            showLocks();
+            draw();
+        } catch (error) {
+            message('读取动作失败 · ' + error.message);
+        }
+    </script>
+</body>
+
+</html>

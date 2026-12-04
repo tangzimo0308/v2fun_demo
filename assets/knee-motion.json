@@ -1,0 +1,678 @@
+[
+  {
+    "seconds": 0,
+    "bendDegrees": 9.08
+  },
+  {
+    "seconds": 0.0417,
+    "bendDegrees": 10.55
+  },
+  {
+    "seconds": 0.0833,
+    "bendDegrees": 10.51
+  },
+  {
+    "seconds": 0.125,
+    "bendDegrees": 10.46
+  },
+  {
+    "seconds": 0.1667,
+    "bendDegrees": 10.46
+  },
+  {
+    "seconds": 0.2083,
+    "bendDegrees": 10.54
+  },
+  {
+    "seconds": 0.25,
+    "bendDegrees": 10.54
+  },
+  {
+    "seconds": 0.2917,
+    "bendDegrees": 10.6
+  },
+  {
+    "seconds": 0.3333,
+    "bendDegrees": 10.68
+  },
+  {
+    "seconds": 0.375,
+    "bendDegrees": 10.72
+  },
+  {
+    "seconds": 0.4167,
+    "bendDegrees": 10.72
+  },
+  {
+    "seconds": 0.4583,
+    "bendDegrees": 10.73
+  },
+  {
+    "seconds": 0.5,
+    "bendDegrees": 10.72
+  },
+  {
+    "seconds": 0.5417,
+    "bendDegrees": 10.7
+  },
+  {
+    "seconds": 0.5833,
+    "bendDegrees": 10.68
+  },
+  {
+    "seconds": 0.625,
+    "bendDegrees": 10.67
+  },
+  {
+    "seconds": 0.6667,
+    "bendDegrees": 10.65
+  },
+  {
+    "seconds": 0.7083,
+    "bendDegrees": 10.63
+  },
+  {
+    "seconds": 0.75,
+    "bendDegrees": 10.68
+  },
+  {
+    "seconds": 0.7917,
+    "bendDegrees": 10.85
+  },
+  {
+    "seconds": 0.8333,
+    "bendDegrees": 11.04
+  },
+  {
+    "seconds": 0.875,
+    "bendDegrees": 11.33
+  },
+  {
+    "seconds": 0.9167,
+    "bendDegrees": 11.79
+  },
+  {
+    "seconds": 0.9583,
+    "bendDegrees": 12.49
+  },
+  {
+    "seconds": 1,
+    "bendDegrees": 13.48
+  },
+  {
+    "seconds": 1.0417,
+    "bendDegrees": 15
+  },
+  {
+    "seconds": 1.0833,
+    "bendDegrees": 17.13
+  },
+  {
+    "seconds": 1.125,
+    "bendDegrees": 19.77
+  },
+  {
+    "seconds": 1.1667,
+    "bendDegrees": 22.76
+  },
+  {
+    "seconds": 1.2083,
+    "bendDegrees": 26.05
+  },
+  {
+    "seconds": 1.25,
+    "bendDegrees": 29.76
+  },
+  {
+    "seconds": 1.2917,
+    "bendDegrees": 33.53
+  },
+  {
+    "seconds": 1.3333,
+    "bendDegrees": 37.26
+  },
+  {
+    "seconds": 1.375,
+    "bendDegrees": 40.88
+  },
+  {
+    "seconds": 1.4167,
+    "bendDegrees": 44.77
+  },
+  {
+    "seconds": 1.4583,
+    "bendDegrees": 48.41
+  },
+  {
+    "seconds": 1.5,
+    "bendDegrees": 51.8
+  },
+  {
+    "seconds": 1.5417,
+    "bendDegrees": 55.08
+  },
+  {
+    "seconds": 1.5833,
+    "bendDegrees": 58.65
+  },
+  {
+    "seconds": 1.625,
+    "bendDegrees": 61.89
+  },
+  {
+    "seconds": 1.6667,
+    "bendDegrees": 64.98
+  },
+  {
+    "seconds": 1.7083,
+    "bendDegrees": 68.03
+  },
+  {
+    "seconds": 1.75,
+    "bendDegrees": 71.39
+  },
+  {
+    "seconds": 1.7917,
+    "bendDegrees": 74.51
+  },
+  {
+    "seconds": 1.8333,
+    "bendDegrees": 77.37
+  },
+  {
+    "seconds": 1.875,
+    "bendDegrees": 80.06
+  },
+  {
+    "seconds": 1.9167,
+    "bendDegrees": 83.07
+  },
+  {
+    "seconds": 1.9583,
+    "bendDegrees": 85.78
+  },
+  {
+    "seconds": 2,
+    "bendDegrees": 88.32
+  },
+  {
+    "seconds": 2.0417,
+    "bendDegrees": 90.91
+  },
+  {
+    "seconds": 2.0833,
+    "bendDegrees": 93.79
+  },
+  {
+    "seconds": 2.125,
+    "bendDegrees": 96.3
+  },
+  {
+    "seconds": 2.1667,
+    "bendDegrees": 98.63
+  },
+  {
+    "seconds": 2.2084,
+    "bendDegrees": 100.93
+  },
+  {
+    "seconds": 2.25,
+    "bendDegrees": 103.28
+  },
+  {
+    "seconds": 2.2917,
+    "bendDegrees": 105.38
+  },
+  {
+    "seconds": 2.3334,
+    "bendDegrees": 107.29
+  },
+  {
+    "seconds": 2.375,
+    "bendDegrees": 109.16
+  },
+  {
+    "seconds": 2.4167,
+    "bendDegrees": 111.17
+  },
+  {
+    "seconds": 2.4584,
+    "bendDegrees": 113.05
+  },
+  {
+    "seconds": 2.5,
+    "bendDegrees": 114.88
+  },
+  {
+    "seconds": 2.5417,
+    "bendDegrees": 116.76
+  },
+  {
+    "seconds": 2.5834,
+    "bendDegrees": 118.85
+  },
+  {
+    "seconds": 2.625,
+    "bendDegrees": 120.67
+  },
+  {
+    "seconds": 2.6667,
+    "bendDegrees": 122.3
+  },
+  {
+    "seconds": 2.7084,
+    "bendDegrees": 123.83
+  },
+  {
+    "seconds": 2.75,
+    "bendDegrees": 125.31
+  },
+  {
+    "seconds": 2.7917,
+    "bendDegrees": 126.45
+  },
+  {
+    "seconds": 2.8334,
+    "bendDegrees": 127.53
+  },
+  {
+    "seconds": 2.875,
+    "bendDegrees": 128.52
+  },
+  {
+    "seconds": 2.9167,
+    "bendDegrees": 129.36
+  },
+  {
+    "seconds": 2.9584,
+    "bendDegrees": 130
+  },
+  {
+    "seconds": 3,
+    "bendDegrees": 130.47
+  },
+  {
+    "seconds": 3.0417,
+    "bendDegrees": 130.77
+  },
+  {
+    "seconds": 3.0834,
+    "bendDegrees": 130.96
+  },
+  {
+    "seconds": 3.125,
+    "bendDegrees": 131.12
+  },
+  {
+    "seconds": 3.1667,
+    "bendDegrees": 131.23
+  },
+  {
+    "seconds": 3.2084,
+    "bendDegrees": 131.33
+  },
+  {
+    "seconds": 3.25,
+    "bendDegrees": 131.41
+  },
+  {
+    "seconds": 3.2917,
+    "bendDegrees": 131.51
+  },
+  {
+    "seconds": 3.3334,
+    "bendDegrees": 131.56
+  },
+  {
+    "seconds": 3.375,
+    "bendDegrees": 131.61
+  },
+  {
+    "seconds": 3.4167,
+    "bendDegrees": 131.64
+  },
+  {
+    "seconds": 3.4584,
+    "bendDegrees": 131.67
+  },
+  {
+    "seconds": 3.5,
+    "bendDegrees": 131.65
+  },
+  {
+    "seconds": 3.5417,
+    "bendDegrees": 131.63
+  },
+  {
+    "seconds": 3.5834,
+    "bendDegrees": 131.61
+  },
+  {
+    "seconds": 3.625,
+    "bendDegrees": 131.6
+  },
+  {
+    "seconds": 3.6667,
+    "bendDegrees": 131.63
+  },
+  {
+    "seconds": 3.7084,
+    "bendDegrees": 131.67
+  },
+  {
+    "seconds": 3.75,
+    "bendDegrees": 131.71
+  },
+  {
+    "seconds": 3.7917,
+    "bendDegrees": 131.75
+  },
+  {
+    "seconds": 3.8334,
+    "bendDegrees": 131.79
+  },
+  {
+    "seconds": 3.875,
+    "bendDegrees": 131.79
+  },
+  {
+    "seconds": 3.9167,
+    "bendDegrees": 131.72
+  },
+  {
+    "seconds": 3.9584,
+    "bendDegrees": 131.54
+  },
+  {
+    "seconds": 4,
+    "bendDegrees": 131.15
+  },
+  {
+    "seconds": 4.0417,
+    "bendDegrees": 130.6
+  },
+  {
+    "seconds": 4.0834,
+    "bendDegrees": 129.72
+  },
+  {
+    "seconds": 4.125,
+    "bendDegrees": 128.59
+  },
+  {
+    "seconds": 4.1667,
+    "bendDegrees": 127.25
+  },
+  {
+    "seconds": 4.2084,
+    "bendDegrees": 125.63
+  },
+  {
+    "seconds": 4.25,
+    "bendDegrees": 123.36
+  },
+  {
+    "seconds": 4.2917,
+    "bendDegrees": 120.86
+  },
+  {
+    "seconds": 4.3334,
+    "bendDegrees": 118.29
+  },
+  {
+    "seconds": 4.375,
+    "bendDegrees": 115.61
+  },
+  {
+    "seconds": 4.4167,
+    "bendDegrees": 112.49
+  },
+  {
+    "seconds": 4.4584,
+    "bendDegrees": 109.75
+  },
+  {
+    "seconds": 4.5,
+    "bendDegrees": 107.01
+  },
+  {
+    "seconds": 4.5417,
+    "bendDegrees": 104.2
+  },
+  {
+    "seconds": 4.5834,
+    "bendDegrees": 101.15
+  },
+  {
+    "seconds": 4.625,
+    "bendDegrees": 98.53
+  },
+  {
+    "seconds": 4.6667,
+    "bendDegrees": 95.86
+  },
+  {
+    "seconds": 4.7084,
+    "bendDegrees": 93.22
+  },
+  {
+    "seconds": 4.75,
+    "bendDegrees": 90.06
+  },
+  {
+    "seconds": 4.7917,
+    "bendDegrees": 86.85
+  },
+  {
+    "seconds": 4.8334,
+    "bendDegrees": 83.58
+  },
+  {
+    "seconds": 4.875,
+    "bendDegrees": 80.4
+  },
+  {
+    "seconds": 4.9167,
+    "bendDegrees": 76.86
+  },
+  {
+    "seconds": 4.9584,
+    "bendDegrees": 73.75
+  },
+  {
+    "seconds": 5,
+    "bendDegrees": 70.87
+  },
+  {
+    "seconds": 5.0417,
+    "bendDegrees": 68.04
+  },
+  {
+    "seconds": 5.0834,
+    "bendDegrees": 64.7
+  },
+  {
+    "seconds": 5.125,
+    "bendDegrees": 61.58
+  },
+  {
+    "seconds": 5.1667,
+    "bendDegrees": 58.53
+  },
+  {
+    "seconds": 5.2084,
+    "bendDegrees": 55.53
+  },
+  {
+    "seconds": 5.25,
+    "bendDegrees": 52.09
+  },
+  {
+    "seconds": 5.2917,
+    "bendDegrees": 48.81
+  },
+  {
+    "seconds": 5.3334,
+    "bendDegrees": 45.67
+  },
+  {
+    "seconds": 5.375,
+    "bendDegrees": 42.36
+  },
+  {
+    "seconds": 5.4167,
+    "bendDegrees": 38.76
+  },
+  {
+    "seconds": 5.4584,
+    "bendDegrees": 35.48
+  },
+  {
+    "seconds": 5.5,
+    "bendDegrees": 32.54
+  },
+  {
+    "seconds": 5.5417,
+    "bendDegrees": 29.61
+  },
+  {
+    "seconds": 5.5834,
+    "bendDegrees": 26.92
+  },
+  {
+    "seconds": 5.625,
+    "bendDegrees": 24.6
+  },
+  {
+    "seconds": 5.6667,
+    "bendDegrees": 22.6
+  },
+  {
+    "seconds": 5.7084,
+    "bendDegrees": 20.52
+  },
+  {
+    "seconds": 5.75,
+    "bendDegrees": 18.44
+  },
+  {
+    "seconds": 5.7917,
+    "bendDegrees": 16.46
+  },
+  {
+    "seconds": 5.8334,
+    "bendDegrees": 14.69
+  },
+  {
+    "seconds": 5.875,
+    "bendDegrees": 13.14
+  },
+  {
+    "seconds": 5.9167,
+    "bendDegrees": 12.04
+  },
+  {
+    "seconds": 5.9584,
+    "bendDegrees": 11.36
+  },
+  {
+    "seconds": 6,
+    "bendDegrees": 11
+  },
+  {
+    "seconds": 6.0417,
+    "bendDegrees": 10.75
+  },
+  {
+    "seconds": 6.0834,
+    "bendDegrees": 10.6
+  },
+  {
+    "seconds": 6.125,
+    "bendDegrees": 10.49
+  },
+  {
+    "seconds": 6.1667,
+    "bendDegrees": 10.44
+  },
+  {
+    "seconds": 6.2084,
+    "bendDegrees": 10.37
+  },
+  {
+    "seconds": 6.2501,
+    "bendDegrees": 10.33
+  },
+  {
+    "seconds": 6.2917,
+    "bendDegrees": 10.3
+  },
+  {
+    "seconds": 6.3334,
+    "bendDegrees": 10.26
+  },
+  {
+    "seconds": 6.3751,
+    "bendDegrees": 10.22
+  },
+  {
+    "seconds": 6.4167,
+    "bendDegrees": 10.19
+  },
+  {
+    "seconds": 6.4584,
+    "bendDegrees": 10.17
+  },
+  {
+    "seconds": 6.5001,
+    "bendDegrees": 10.15
+  },
+  {
+    "seconds": 6.5417,
+    "bendDegrees": 10.15
+  },
+  {
+    "seconds": 6.5834,
+    "bendDegrees": 10.15
+  },
+  {
+    "seconds": 6.6251,
+    "bendDegrees": 10.16
+  },
+  {
+    "seconds": 6.6667,
+    "bendDegrees": 10.18
+  },
+  {
+    "seconds": 6.7084,
+    "bendDegrees": 10.2
+  },
+  {
+    "seconds": 6.7501,
+    "bendDegrees": 10.22
+  },
+  {
+    "seconds": 6.7917,
+    "bendDegrees": 10.25
+  },
+  {
+    "seconds": 6.8334,
+    "bendDegrees": 10.28
+  },
+  {
+    "seconds": 6.8751,
+    "bendDegrees": 10.29
+  },
+  {
+    "seconds": 6.9167,
+    "bendDegrees": 10.32
+  },
+  {
+    "seconds": 6.9584,
+    "bendDegrees": 10.34
+  },
+  {
+    "seconds": 7.0001,
+    "bendDegrees": 10.36
+  }
+]
