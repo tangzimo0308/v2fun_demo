@@ -1,0 +1,33 @@
+:root {
+    background: #10141d;
+    color: #e4ebf2;
+}
+
+body {
+    background: radial-gradient(ellipse at 52% 12%, #202836, #10141d 68%);
+}
+
+.game, .motion-preview, .view, #stage {
+    background: #131b26;
+    border-color: #344252;
+}
+
+.controls, .editor {
+    border-color: #344252;
+}
+
+.hold, #reset {
+    background: #1e2936;
+    border-color: #3e5267;
+    color: #dce9f4;
+}
+
+#play {
+    background: #94dbe8;
+    border-color: #94dbe8;
+    color: #10252e;
+}
+
+input[type="range"] {
+    accent-color: #94dbe8;
+}

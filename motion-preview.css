@@ -1,0 +1,68 @@
+main {
+    width: min(1540px, calc(100% - 48px));
+}
+
+.motion-layout {
+    display: grid;
+    grid-template-columns: clamp(220px, 21vw, 310px) minmax(0, 1fr);
+    grid-template-areas: "reference game";
+    align-items: start;
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.motion-layout > .game {
+    grid-area: game;
+    min-width: 0;
+    margin-top: 0;
+}
+
+.motion-preview {
+    grid-area: reference;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #405247;
+    border-radius: 15px;
+    background: #222c25;
+}
+
+.motion-preview header {
+    padding: 14px 16px 12px;
+}
+
+.motion-preview h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 650;
+}
+
+.motion-preview p {
+    margin: 4px 0 0;
+    color: #bdc9bf;
+    font-size: .88rem;
+}
+
+.motion-preview video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background: #111813;
+}
+
+@media (max-width: 1050px) {
+    main {
+        width: calc(100% - 24px);
+    }
+
+    .motion-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "game"
+            "reference";
+    }
+
+    .motion-preview {
+        width: min(100%, 420px);
+    }
+}
