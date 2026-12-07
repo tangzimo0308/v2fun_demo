@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>房间有膝盖 · 空中接力</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: system-ui, "PingFang SC", sans-serif;
+            background: #161c18;
+            color: #f3eddf;
+            --left: #ebbb79;
+            --right: #92cebb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        main {
+            width: min(1180px, calc(100% - 32px));
+            margin: 24px auto;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2rem, 5vw, 3.1rem);
+        }
+
+        p {
+            margin: 6px 0 0;
+            color: #bdc9bf;
+        }
+
+        .game {
+            margin-top: 16px;
+            overflow: hidden;
+            border: 1px solid #405247;
+            border-radius: 15px;
+            background: #222c25;
+        }
+
+        .view {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 190px;
+            background: #2a382f;
+        }
+
+        #stage {
+            height: clamp(420px, 62vh, 660px);
+        }
+
+        #stage canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        aside {
+            align-self: center;
+            padding: 16px 14px;
+        }
+
+        aside svg {
+            display: block;
+            width: 100%;
+        }
+
+        .left {
+            color: var(--left);
+        }
+
+        .right {
+            color: var(--right);
+        }
+
+        output {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .editor {
+            padding: 15px 18px;
+            border-top: 1px solid #405247;
+        }
+
+        .track {
+            display: grid;
+            grid-template-columns: 66px 1fr;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: .9rem;
+        }
+
+        .rail {
+            position: relative;
+            height: 12px;
+            border-radius: 6px;
+            background: #39463d;
+        }
+
+        .band {
+            position: absolute;
+            inset-block: 1px;
+            border-radius: 5px;
+        }
+
+        #left-rail .band {
+            background: var(--left);
+        }
+
+        #right-rail .band {
+            background: var(--right);
+        }
+
+        .head {
+            position: absolute;
+            z-index: 1;
+            top: -3px;
+            width: 2px;
+            height: 18px;
+            background: #fff4db;
+            pointer-events: none;
+        }
+
+        .controls {
+            display: flex;
+            align-items: end;
+            flex-wrap: wrap;
+            gap: 10px 16px;
+            margin-top: 14px;
+        }
+
+        label {
+            flex: 1 1 220px;
+            display: grid;
+            gap: 7px;
+        }
+
+        label span {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        input {
+            width: 100%;
+            margin: 0;
+            accent-color: var(--right);
+        }
+
+        button {
+            padding: 9px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: #ebbb79;
+            color: #241c13;
+            font: inherit;
+            font-weight: 650;
+        }
+
+        :disabled {
+            opacity: .55;
+        }
+
+        #status {
+            min-height: 1.6em;
+            margin-top: 12px;
+        }
+
+        #status[data-win="true"] {
+            color: #f7d18c;
+        }
+
+        @media (max-width: 680px) {
+            main {
+                width: calc(100% - 24px);
+                margin: 16px auto;
+            }
+
+            .view {
+                grid-template-columns: 1fr;
+            }
+
+            #stage {
+                height: auto;
+                aspect-ratio: 1;
+            }
+
+            aside {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+            }
+
+            aside svg {
+                width: 115px;
+            }
+        }
+    </style>
+
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+
+<body>
+    <main>
+        <h1>房间有膝盖 · 空中接力</h1>
+        <p>调整右臂出发的时间，让上层楼板接住床板送来的种子。</p>
+
+        <section class="game" aria-label="空中接力关卡">
+            <div class="view">
+                <div id="stage"></div>
+                <aside aria-label="双肘角度示意">
+                    <svg viewBox="0 0 200 90" role="img" aria-label="根据动捕肘角绘出的左右手臂">
+                        <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                            <path id="left-arm" stroke="#ebbb79"></path>
+                            <path id="right-arm" stroke="#92cebb"></path>
+                        </g>
+                        <circle id="left-elbow" r="5" fill="#ebbb79"></circle>
+                        <circle id="right-elbow" r="5" fill="#92cebb"></circle>
+                    </svg>
+                    <div>
+                        <p class="left">左肘 <output id="left-angle">—</output> · 床板</p>
+                        <p class="right">右肘 <output id="right-angle">—</output> · 楼板</p>
+                    </div>
+                </aside>
+            </div>
+
+            <div class="editor">
+                <div class="track"><span class="left">左臂伸出</span>
+                    <div id="left-rail" class="rail"></div>
+                </div>
+                <div class="track"><span class="right">右臂伸出</span>
+                    <div id="right-rail" class="rail"></div>
+                </div>
+
+                <div class="controls">
+                    <label>
+                        <span>右臂提前 <output id="lead-value">0.0 秒</output></span>
+                        <input id="lead" type="range" min="0" max="5" step="0.1" value="0" disabled>
+                    </label>
+                    <button id="play" type="button" disabled>播放接力</button>
+                </div>
+
+                <p id="status" role="status">正在读取 V2Fun 双臂动作…</p>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { BVHLoader } from 'three/addons/loaders/BVHLoader.js';
+        import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+        const { MathUtils } = THREE;
+
+        const $ = id => document.getElementById(id);
+        const stage = $('stage');
+        const lead = $('lead');
+        const play = $('play');
+        const status = $('status');
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#2a382f');
+        const camera = new THREE.OrthographicCamera(-5, 5, 5.5, -5.5, 0.1, 70);
+        camera.position.set(-11.37, 6, 9.37);
+        camera.lookAt(-0.12, 1.08, 1.15);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.12;
+        stage.appendChild(renderer.domElement);
+
+        scene.add(new THREE.HemisphereLight('#fff2d9', '#55483b', 1.8));
+        const sun = new THREE.DirectionalLight('#ffe0b2', 2.5);
+        sun.position.set(4, 8, 6);
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(1024, 1024);
+        Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, far: 28 });
+        sun.shadow.camera.updateProjectionMatrix();
+        sun.shadow.normalBias = 0.022;
+        scene.add(sun);
+
+        const room = new THREE.Group();
+        room.rotation.z = Math.PI / 2;
+        scene.add(room);
+
+        const paint = (color, options = {}) =>
+            new THREE.MeshStandardMaterial({ color, roughness: 0.72, ...options });
+
+        function mesh(geometry, material, position, parent = scene) {
+            const item = new THREE.Mesh(geometry, material);
+            item.position.set(...position);
+            item.castShadow = true;
+            item.receiveShadow = true;
+            parent.add(item);
+            return item;
+        }
+
+        function box(size, position, material, parent = scene, radius = 0) {
+            const geometry = radius
+                ? new RoundedBoxGeometry(...size, 2, radius)
+                : new THREE.BoxGeometry(...size);
+
+            return mesh(geometry, material, position, parent);
+        }
+
+        const walnut = paint('#594138');
+        const oak = paint('#a67750');
+        const wool = paint('#e5dac1');
+        const forest = paint('#607d6b');
+        const plaster = paint('#aeb6a6');
+        const brass = paint('#c49455', { metalness: 0.32 });
+        const jade = paint('#6b9a88', { metalness: 0.12 });
+
+        // 卧室侧翻后的三面结构。旧左墙现在是底层地面。
+        box([0.15, 3.48, 3.95], [-3.55, 0.59, 1.39], forest, room);
+        box([7.14, 0.24, 4], [0, -1.295, 1.38], walnut, room, 0.065);
+
+        const woodTones = ['#b08963', '#a67e5b', '#b9916b', '#ad8563'].map(c => paint(c));
+        for (let row = 0; row < 11; row++) {
+            box([7.1, 0.044, 0.355], [0, -1.17, -0.48 + row * 0.365],
+                woodTones[row % woodTones.length], room);
+        }
+
+        box([5.03, 3.48, 0.15], [-1.035, 0.59, -0.55], plaster, room);
+        box([2.10, 3.48, 0.145], [2.53, 0.59, -0.55], forest, room);
+
+        const crown = new THREE.Group();
+        crown.position.x = 2.10;
+        room.add(crown);
+
+        box([0.69, 3.48, 0.15], [3.205, 0.59, -0.55], plaster, crown);
+        box([1.38, 0.65, 0.15], [2.17, -0.825, -0.55], plaster, crown);
+        box([1.38, 1.27, 0.15], [2.17, 1.695, -0.55], plaster, crown);
+
+        for (const side of [-1, 1]) {
+            box([0.08, 1.56, 0.19], [2.17 + side * 0.65, 0.28, -0.55], wool, crown, 0.012);
+            box([1.22, 0.08, 0.19], [2.17, 0.28 + side * 0.74, -0.55], wool, crown, 0.012);
+        }
+
+        const pane = paint('#ffd47c', { emissive: '#ffbe68', emissiveIntensity: 0.34 });
+        box([1.21, 1.36, 0.03], [2.17, 0.28, -0.62], pane, crown);
+        box([0.055, 1.37, 0.085], [2.17, 0.28, -0.52], wool, crown);
+        box([1.22, 0.055, 0.085], [2.17, 0.28, -0.52], wool, crown);
+
+        // 床板升降、楼板接力，两者的位置都用场景坐标计算。
+        const bed = new THREE.Group();
+        scene.add(bed);
+
+        box([1.56, 0.2, 2.52], [0, -0.08, 0], oak, bed, 0.06);
+        box([1.46, 0.23, 2.42], [0, 0.09, 0], wool, bed, 0.08);
+        box([1.49, 0.13, 1.57], [0, 0.23, 0.3], forest, bed, 0.06);
+        box([1.57, 0.51, 0.12], [0, 0.13, -1.24], walnut, bed, 0.045);
+        for (const x of [-0.32, 0.32]) {
+            box([0.58, 0.13, 0.44], [x, 0.25, -0.83], wool, bed, 0.055);
+        }
+
+        const deck = new THREE.Group();
+        scene.add(deck);
+        box([1.34, 0.13, 1.40], [0, 0, 0], jade, deck, 0.037);
+        box([1.30, 0.045, 0.05], [0, 0.085, -0.66], brass, deck, 0.012);
+        box([1.30, 0.045, 0.05], [0, 0.085, 0.66], brass, deck, 0.012);
+
+        const bedHome = new THREE.Vector3(0.34, -2.4, 1.03);
+        const bedTop = new THREE.Vector3(0.34, 0.58, 1.03);
+        const deckHome = new THREE.Vector3(-0.28, 3.78, 0.57);
+        const deckDock = new THREE.Vector3(-1.11, 0.81, 1.43);
+
+        box([1.48, 0.13, 0.83], [-0.28, 3.78, -0.30], oak, scene, 0.026);
+        const sill = new THREE.Vector3(-0.28, 3.92, -0.32);
+
+        const vertical = new THREE.Vector3(0, 1, 0);
+
+        function guide(a, b, material) {
+            const direction = new THREE.Vector3().subVectors(b, a);
+            const rod = mesh(new THREE.CylinderGeometry(0.026, 0.026, direction.length(), 12),
+                material, [0, 0, 0]);
+            rod.position.copy(a).lerp(b, 0.5);
+            rod.quaternion.setFromUnitVectors(vertical, direction.normalize());
+        }
+
+        for (const z of [0.48, 1.89]) {
+            guide(new THREE.Vector3(1.02, -2.63, z), new THREE.Vector3(1.02, 0.9, z), brass);
+        }
+
+        guide(
+            new THREE.Vector3(deckHome.x - 0.57, deckHome.y - 0.13, deckHome.z),
+            new THREE.Vector3(deckDock.x - 0.57, deckDock.y - 0.13, deckDock.z),
+            jade
+        );
+
+        const seed = mesh(
+            new THREE.SphereGeometry(0.075, 20, 16),
+            new THREE.MeshBasicMaterial({ color: '#ffd16e', toneMapped: false }),
+            [0, 0, 0]
+        );
+        seed.castShadow = false;
+        seed.add(new THREE.PointLight('#ffca68', 1.25, 1.5));
+
+        function resize() {
+            const { width, height } = stage.getBoundingClientRect();
+            if (!width || !height) return;
+
+            const aspect = width / height;
+            const half = Math.max(5.45, 4.1 / aspect);
+            camera.left = -half * aspect;
+            camera.right = half * aspect;
+            camera.top = half;
+            camera.bottom = -half;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height, false);
+            renderer.render(scene, camera);
+        }
+
+        function say(text, win = false) {
+            if (status.textContent !== text) status.textContent = text;
+            status.dataset.win = String(win);
+        }
+
+        function readRelay(text) {
+            const { skeleton, clip } = new BVHLoader().parse(text);
+            const times = clip.tracks[0]?.times;
+            if (!times || times.length < 2 || !(clip.duration > 0)) {
+                throw new Error('relay.bvh 动作帧不足。');
+            }
+
+            const rig = new THREE.Group();
+            rig.add(skeleton.bones[0]);
+            const mixer = new THREE.AnimationMixer(rig);
+            const action = mixer.clipAction(clip);
+            action.setLoop(THREE.LoopOnce, 1);
+            action.clampWhenFinished = true;
+            action.play();
+
+            const joints = ['Left', 'Right'].map(side =>
+                ['shoulder', 'elbow', 'wrist'].map(name => {
+                    const joint = skeleton.getBoneByName(side + '_' + name);
+                    if (!joint) throw new Error('缺少骨骼 ' + side + '_' + name);
+                    return joint;
+                })
+            );
+
+            const frames = Array.from(times, time => {
+                mixer.setTime(time);
+
+                const angles = joints.map(arm => {
+                    const [shoulder, elbow, wrist] = arm.map(joint =>
+                        joint.getWorldPosition(new THREE.Vector3())
+                    );
+
+                    return MathUtils.radToDeg(
+                        shoulder.sub(elbow).angleTo(wrist.sub(elbow))
+                    );
+                });
+
+                return { time, angles };
+            });
+
+            const tracks = [0, 1].map(side => {
+                const sorted = frames.map(f => f.angles[side]).sort((a, b) => a - b);
+                const percentile = p => sorted[Math.round(p * (sorted.length - 1))];
+                const bent = percentile(0.20);
+                const span = percentile(0.95) - bent;
+                if (span < 25) throw new Error(['左臂', '右臂'][side] + '伸展幅度太小。');
+
+                const windows = [];
+                const threshold = bent + span * 0.75;
+                let start = null;
+
+                for (let i = 0; i <= frames.length; i++) {
+                    if (i < frames.length && frames[i].angles[side] >= threshold) {
+                        start ??= i;
+                    } else if (start !== null) {
+                        const from = frames[start].time;
+                        const to = frames[i - 1].time;
+                        if (to - from >= 0.20) windows.push({ from, to });
+                        start = null;
+                    }
+                }
+
+                return { bent, span, windows };
+            });
+
+            return { frames, tracks, duration: clip.duration };
+        }
+
+        function showArm(name, shoulderX, sign, angle, reach) {
+            const upper = MathUtils.degToRad(MathUtils.lerp(62, 7, reach));
+            const forearm = upper - MathUtils.degToRad(180 - angle);
+            const ex = shoulderX + sign * Math.cos(upper) * 26;
+            const ey = 39 + Math.sin(upper) * 26;
+            const wx = ex + sign * Math.cos(forearm) * 27;
+            const wy = ey + Math.sin(forearm) * 27;
+
+            $(name + '-arm').setAttribute(
+                'd',
+                'M ' + shoulderX + ' 39 L ' + ex + ' ' + ey + ' L ' + wx + ' ' + wy
+            );
+            $(name + '-elbow').setAttribute('cx', ex);
+            $(name + '-elbow').setAttribute('cy', ey);
+            $(name + '-angle').value = Math.round(angle) + '°';
+        }
+
+        bed.position.copy(bedHome);
+        deck.position.copy(deckHome);
+        seed.position.copy(bedHome).add(new THREE.Vector3(0, 0.37, 0.40));
+        new ResizeObserver(resize).observe(stage);
+        resize();
+
+        try {
+            const response = await fetch('./assets/relay.bvh');
+            if (!response.ok) throw new Error('找不到 assets/relay.bvh。');
+
+            const { frames, tracks, duration } = readRelay(await response.text());
+            const total = duration + 0.8;
+            const rails = [$('left-rail'), $('right-rail')];
+            const heads = rails.map(() => document.createElement('i'));
+
+            for (const head of heads) head.className = 'head';
+
+            function showTimeline() {
+                rails.forEach((rail, side) => {
+                    const shift = side === 1 ? Number(lead.value) : 0;
+                    rail.replaceChildren();
+
+                    for (const window of tracks[side].windows) {
+                        const from = Math.max(0, window.from - shift);
+                        const to = Math.max(0, window.to - shift);
+                        if (to <= from) continue;
+
+                        const band = document.createElement('i');
+                        band.className = 'band';
+                        band.style.left = (from / total) * 100 + '%';
+                        band.style.width = ((to - from) / total) * 100 + '%';
+                        rail.appendChild(band);
+                    }
+
+                    rail.appendChild(heads[side]);
+                });
+
+                $('lead-value').value = Number(lead.value).toFixed(1) + ' 秒';
+            }
+
+            function armAt(time, side) {
+                const frame = MathUtils.clamp(time / duration, 0, 1) * (frames.length - 1);
+                const lower = Math.min(Math.floor(frame), frames.length - 2);
+                const raw = MathUtils.lerp(
+                    frames[lower].angles[side],
+                    frames[lower + 1].angles[side],
+                    frame - lower
+                );
+
+                const track = tracks[side];
+                const fade = 1 - MathUtils.smoothstep(time - duration, 0, 0.55);
+                const angle = MathUtils.lerp(track.bent, raw, fade);
+                const ratio = MathUtils.clamp((angle - track.bent) / track.span, 0, 1);
+
+                return {
+                    angle,
+                    reach: MathUtils.smoothstep(ratio, 0.06, 0.75),
+                    extended: track.windows.some(window => time >= window.from && time <= window.to),
+                };
+            }
+
+            const bedLip = new THREE.Vector3();
+            const deckLip = new THREE.Vector3();
+            const deckCenter = new THREE.Vector3();
+            const bedSeed = new THREE.Vector3();
+
+            function pose(time) {
+                const left = armAt(time, 0);
+                const right = armAt(time + Number(lead.value), 1);
+
+                bed.position.lerpVectors(bedHome, bedTop, left.reach);
+                deck.position.lerpVectors(deckHome, deckDock, right.reach);
+
+                bedLip.copy(bed.position).add(new THREE.Vector3(-0.72, 0.37, 0.40));
+                deckLip.copy(deck.position).add(new THREE.Vector3(0.61, 0.14, 0));
+                deckCenter.copy(deck.position).add(new THREE.Vector3(0, 0.14, 0));
+                bedSeed.copy(bed.position).add(new THREE.Vector3(-0.72 * left.reach, 0.37, 0.40));
+
+                showArm('left', 76, -1, left.angle, left.reach);
+                showArm('right', 124, 1, right.angle, right.reach);
+
+                for (const head of heads) head.style.left = Math.min(1, time / total) * 100 + '%';
+
+                return {
+                    left,
+                    right,
+                    joined: left.extended && right.extended && bedLip.distanceTo(deckLip) <= 0.18,
+                };
+            }
+
+            function preview() {
+                showTimeline();
+                pose(0);
+                seed.position.copy(bedSeed);
+                renderer.render(scene, camera);
+            }
+
+            lead.disabled = play.disabled = false;
+            preview();
+            say('播放一次，看看两块板什么时候错过。');
+
+            lead.addEventListener('input', () => {
+                preview();
+                say('再播一次，看两段动作能不能接上。');
+            });
+
+            play.addEventListener('click', () => {
+                play.disabled = lead.disabled = true;
+                preview();
+
+                let phase = 'bed';
+                let phaseStart = 0;
+                let alignedFor = 0;
+                let leftWasReady = false;
+                const from = new THREE.Vector3();
+                const start = performance.now();
+                let previous = 0;
+
+                function begin(next, time) {
+                    phase = next;
+                    phaseStart = time;
+                    from.copy(seed.position);
+                }
+
+                function finish(win) {
+                    play.disabled = lead.disabled = false;
+                    say(win
+                        ? '接力成功 · 种子已经到了窗台。'
+                        : '接力落空 · 调整右臂出发时间，再试一次。',
+                        win);
+                }
+
+                function frame(now) {
+                    const time = (now - start) / 1000;
+                    const delta = Math.min(0.1, time - previous);
+                    previous = time;
+                    const state = pose(time);
+
+                    if (phase === 'bed') {
+                        seed.position.copy(bedSeed);
+                        leftWasReady ||= state.left.extended;
+                        alignedFor = state.joined ? alignedFor + delta : 0;
+
+                        if (alignedFor >= 0.17) {
+                            begin('handoff', time);
+                            say('两块板接上了，种子正在滚过去。');
+                        } else if (leftWasReady && state.left.reach < 0.83) {
+                            begin('fall', time);
+                            say('床板开始下降，接应的楼板还没到。');
+                        } else {
+                            say(state.left.extended ? '种子到了床板边缘。' : '床板正在送出种子。');
+                        }
+                    } else if (phase === 'handoff') {
+                        const p = MathUtils.clamp((time - phaseStart) / 0.32, 0, 1);
+                        seed.position.lerpVectors(from, deckCenter, p);
+
+                        if (!state.right.extended && p < 0.9) {
+                            begin('fall', time);
+                            say('接应的楼板收得太早。');
+                        } else if (p >= 1) {
+                            phase = 'deck';
+                            say('接住了。右臂收回时，楼板会把种子带上去。');
+                        }
+                    } else if (phase === 'deck') {
+                        seed.position.copy(deckCenter);
+                        if (state.right.reach <= 0.015) begin('sill', time);
+                    } else if (phase === 'sill') {
+                        const p = MathUtils.clamp((time - phaseStart) / 0.45, 0, 1);
+                        seed.position.lerpVectors(from, sill, p);
+                        seed.position.y += Math.sin(p * Math.PI) * 0.10;
+
+                        if (p >= 1) {
+                            renderer.render(scene, camera);
+                            return finish(true);
+                        }
+                    } else if (phase === 'fall') {
+                        const t = time - phaseStart;
+                        seed.position.copy(from);
+                        seed.position.x -= t * 0.28;
+                        seed.position.y = Math.max(-3.40, from.y - 6.4 * t * t);
+
+                        if (seed.position.y <= -3.40) {
+                            renderer.render(scene, camera);
+                            return finish(false);
+                        }
+                    }
+
+                    renderer.render(scene, camera);
+                    if (time < total + 1.0) requestAnimationFrame(frame);
+                    else finish(false);
+                }
+
+                requestAnimationFrame(frame);
+            });
+        } catch (error) {
+            say('读取动作失败 · ' + error.message);
+        }
+    </script>
+</body>
+
+</html>

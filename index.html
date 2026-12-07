@@ -152,6 +152,15 @@
             font-weight: 650;
         }
 
+        #next-level {
+            padding: 9px 14px;
+            border-radius: 8px;
+            background: #e7b46d;
+            color: #241c14;
+            font-weight: 650;
+            text-decoration: none;
+        }
+
         #reset {
             background: #29382f;
         }
@@ -264,6 +273,7 @@
                 <button id="lock-right" class="hold" type="button" aria-pressed="false" disabled>锁住右膝</button>
                 <button id="play" type="button" disabled>播放动作</button>
                 <button id="reset" type="button" disabled>重来</button>
+                <a id="next-level" href="./stand-up.html?from=level-1" hidden>让房间起身</a>
             </div>
 
             <div class="collection">
@@ -784,6 +794,7 @@
             }
 
             function clearLight() {
+                document.getElementById('next-level').hidden = true;
                 continuousLight = 0;
                 showGrowth(0);
             }
@@ -832,7 +843,8 @@
                         pause();
                         showGrowth(neededSeconds);
                         render();
-                        message('成功 · 两条腿撑住了窗和地板，叶子长出来了。', true);
+                        message('成功 · 叶子长齐了，结出一颗发光的种子。', true);
+                        document.getElementById('next-level').hidden = false;
                         return;
                     }
 
